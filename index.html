@@ -135,6 +135,8 @@ body{background:#34422f}
 .portrait{flex:none;width:min(92vw,720px,84vh);aspect-ratio:3/2;padding:10px;border:1px solid #efe6cc;border-radius:50%;margin:6px 0}
 .hero .frame{width:100%;height:100%;aspect-ratio:auto;border:0;outline:0;border-radius:50%;background:#56664d}
 .hero .names{margin-top:22px}
+/* portada a pantalla completa en móvil: cubre la altura grande (barra oculta) y deja el contenido visible con la barra */
+.hero{min-height:100vh;min-height:100lvh;padding-bottom:max(30px,calc(100lvh - 100svh + 16px))}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}.petal{display:none}}
 </style>
 </head>
@@ -182,7 +184,7 @@ body{background:#34422f}
     <div class="sign cal">
       <h3 data-t="ics"></h3>
       <button class="btn" id="ics">iPhone / Outlook</button>
-      <a class="btn" target="_blank" rel="noopener" href="https://calendar.google.com/calendar/render?action=TEMPLATE&text=Boda+Silvia+%26+Carlos&dates=20270925/20270926&location=Andorra">Google Calendar</a>
+      <a class="btn" id="gcal" target="_blank" rel="noopener" href="https://calendar.google.com/calendar/render?action=TEMPLATE&text=Boda+Silvia+%26+Carlos&dates=20270925/20270926&location=Andorra">Google Calendar</a>
     </div>
   </div>
 </section>
@@ -192,9 +194,9 @@ body{background:#34422f}
 const PHOTOS = ['foto1.jpg','foto2.jpg','foto3.jpg','foto4.jpg'];
 
 const T = {
-  en:{soon:"Coming soon", n1:"Our story", n2:"The wedding", n3:"Schedule", n4:"RSVP", n5:"FAQs", title:"We are|getting married", names:"Silvia & Carlos", down:"Scroll to discover the date", q:"Pull the lever", won:"See you there!", d:"days", h:"hours", m:"min", s:"sec", ics:"Add to calendar", photo:"Photo"},
-  es:{soon:"Próximamente", n1:"Nuestra historia", n2:"La boda", n3:"Programa", n4:"Confirmación", n5:"Preguntas", title:"Nos casamos", names:"Silvia y Carlos", down:"Desliza para descubrir la fecha", q:"Tira de la palanca", won:"¡Te esperamos!", d:"días", h:"horas", m:"min", s:"seg", ics:"Añadir al calendario", photo:"Foto"},
-  ca:{soon:"Pròximament", n1:"La nostra història", n2:"El casament", n3:"Programa", n4:"Confirmació", n5:"Preguntes", title:"Ens casem", names:"Silvia i Carlos", down:"Llisca per descobrir la data", q:"Estira la palanca", won:"Us hi esperem!", d:"dies", h:"hores", m:"min", s:"seg", ics:"Afegir al calendari", photo:"Foto"}
+  en:{soon:"Coming soon", n1:"Our story", n2:"The wedding", n3:"Schedule", n4:"RSVP", n5:"FAQs", title:"We are|getting married", names:"Silvia & Carlos", down:"Scroll to discover the date", q:"Pull the lever", won:"See you there!", d:"days", h:"hours", m:"min", s:"sec", ics:"Add to calendar", photo:"Photo", event:"Silvia & Carlos' wedding"},
+  es:{soon:"Próximamente", n1:"Nuestra historia", n2:"La boda", n3:"Programa", n4:"Confirmación", n5:"Preguntas", title:"Nos casamos", names:"Silvia y Carlos", down:"Desliza para descubrir la fecha", q:"Tira de la palanca", won:"¡Te esperamos!", d:"días", h:"horas", m:"min", s:"seg", ics:"Añadir al calendario", photo:"Foto", event:"Boda de Silvia y Carlos"},
+  ca:{soon:"Pròximament", n1:"La nostra història", n2:"El casament", n3:"Programa", n4:"Confirmació", n5:"Preguntes", title:"Ens casem", names:"Silvia i Carlos", down:"Llisca per descobrir la data", q:"Estira la palanca", won:"Us hi esperem!", d:"dies", h:"hores", m:"min", s:"seg", ics:"Afegir al calendari", photo:"Foto", event:"Casament de Silvia i Carlos"}
 };
 let lang = 'ca';
 // Título en arco: proporciones naturales; "|" en el texto lo parte en dos líneas
@@ -218,6 +220,8 @@ function setLang(l){
   document.querySelectorAll('[data-t]').forEach(e => e.textContent = T[l][e.dataset.t]);
   document.querySelectorAll('#lang button').forEach(b => b.setAttribute('aria-pressed', b.dataset.l === l));
   fitTitle();
+  const g = document.getElementById('gcal'), u = new URL(g.href);
+  u.searchParams.set('text', T[l].event); g.href = u.href;
 }
 document.querySelectorAll('#lang button').forEach(b => b.onclick = () => setLang(b.dataset.l));
 
@@ -226,7 +230,7 @@ let toastTimer;
 const soon = () => {
   const t = document.getElementById('toast');
   t.classList.add('show'); clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => t.classList.remove('show'), 1800);
+  toastTimer = setTimeout(() => t.classList.remove('show'), 900);
 };
 document.querySelectorAll('[data-soon]').forEach(a => {
   a.onpointerenter = soon;
@@ -310,7 +314,7 @@ document.getElementById('ics').onclick = () => {
   const ics = ['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Silvia i Carlos//Boda//CA','BEGIN:VEVENT',
     'UID:boda-carlos-silvia-20270925@boda','DTSTAMP:20261230T000000Z',
     'DTSTART;VALUE=DATE:20270925','DTEND;VALUE=DATE:20270926',
-    'SUMMARY:Boda Silvia & Carlos','LOCATION:Andorra','END:VEVENT','END:VCALENDAR'].join('\r\n');
+    'SUMMARY:' + T[lang].event,'LOCATION:Andorra','END:VEVENT','END:VCALENDAR'].join('\r\n');
   const a = document.createElement('a');
   a.href = URL.createObjectURL(new Blob([ics], {type:'text/calendar'}));
   a.download = 'boda-silvia-carlos.ics'; a.click();
